@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 
+import type { ReviewPageContent } from "@/lib/content";
 import { FAQ } from "@/components/faq";
 import { HowWePicked } from "@/components/how-we-picked";
 import { PriceRanges } from "@/components/price-ranges";
@@ -15,14 +16,15 @@ import { ServiceQuiz } from "@/components/service-quiz";
 import { StickyCallBar } from "@/components/sticky-call-bar";
 import { formatDistance, getDistanceMap } from "@/lib/maps";
 import { getDisplayPhone } from "@/lib/utils";
-import type { Coordinates, QuizScenario, Service } from "@/types/service";
+import type { Coordinates, PublicService, QuizScenario } from "@/types/service";
 
 type ServicesExplorerProps = {
-  services: Service[];
+  services: PublicService[];
+  content: ReviewPageContent;
 };
 
 function rankServices(
-  services: Service[],
+  services: PublicService[],
   scenario: QuizScenario | null,
   userCoords: Coordinates | null
 ) {
@@ -49,7 +51,7 @@ function rankServices(
   });
 }
 
-export function ServicesExplorer({ services }: ServicesExplorerProps) {
+export function ServicesExplorer({ services, content }: ServicesExplorerProps) {
   const [selectedScenario, setSelectedScenario] = useState<QuizScenario | null>(null);
   const [userCoords, setUserCoords] = useState<Coordinates | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -118,18 +120,19 @@ export function ServicesExplorer({ services }: ServicesExplorerProps) {
         userCoords={userCoords}
         onRequestLocation={requestLocation}
         nearestServiceId={nearestServiceId}
+        content={content.map}
       />
-      <HowWePicked />
-      <ServiceAnchorTable services={rankedServices} highlightedId={nearestServiceId} />
+      <HowWePicked content={content.methodology} />
+      <ServiceAnchorTable
+        services={rankedServices}
+        highlightedId={nearestServiceId}
+        content={content.quickPick}
+      />
       <Section
         id="services-list"
         eyebrow="Карточки сервисов"
-        title="Подробные карточки сервисов"
-        description={
-          isPending
-            ? "Пробуем определить ваше местоположение для сортировки по расстоянию."
-            : "Карточки остаются утилитарными: что удобно, где ограничения и кому подойдет каждый сервис."
-        }
+        title={content.cards.title}
+        description={isPending ? content.cards.pendingDescription : content.cards.description}
       >
         <div className="space-y-4">
           {rankedServices.map((service) => (
@@ -146,7 +149,7 @@ export function ServicesExplorer({ services }: ServicesExplorerProps) {
           ))}
         </div>
       </Section>
-      <RecommendationSummary />
+      <RecommendationSummary content={content.recommendation} />
       <ServiceQuiz
         services={services}
         selectedScenario={selectedScenario}
@@ -157,10 +160,11 @@ export function ServicesExplorer({ services }: ServicesExplorerProps) {
         onNavigateToService={(serviceId) => {
           document.getElementById(serviceId)?.scrollIntoView({ behavior: "smooth" });
         }}
+        content={content.quiz}
       />
-      <PriceRanges />
-      <ServiceComparisonTable services={services} />
-      <FAQ />
+      <PriceRanges content={content.prices} />
+      <ServiceComparisonTable services={services} content={content.comparison} />
+      <FAQ content={content.faq} />
       <StickyCallBar
         phone={getDisplayPhone(rankedServices[0] ?? services[0])}
         label={`Сейчас выше в списке: ${(rankedServices[0] ?? services[0]).name}`}

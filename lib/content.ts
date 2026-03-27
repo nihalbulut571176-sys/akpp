@@ -1,27 +1,156 @@
-export const faqs = [
-  {
-    question: "Сколько стоит ремонт АКПП в Минске?",
-    answer:
-      "Если говорить про рынок в целом, то диагностика обычно стоит заметно дешевле самого ремонта, а базовые работы по АКПП чаще стартуют от нескольких сотен BYN. Полноценный ремонт с дефектовкой и заменой части узлов может выйти уже в диапазон от примерно 700-1 500 BYN, а капитальные сценарии с серьезным износом, гидротрансформатором и редкими деталями нередко уходят выше. Поэтому ориентироваться лучше не на один рекламный ценник, а на диапазон и условия, при которых он вообще применим."
-  },
-  {
-    question: "Сколько длится ремонт АКПП?",
-    answer:
-      "Сроки зависят от того, о чем идет речь: диагностика и первичный осмотр могут занять один визит, а частичный ремонт нередко укладывается в несколько рабочих дней. Если коробку нужно снимать, разбирать, согласовывать список деталей и ждать редкие комплектующие, срок может заметно вырасти. Реалистичный подход такой: сначала уточнить, есть ли у сервиса свободное окно на прием, а потом уже обсуждать сроки после дефектовки, когда становится понятен реальный объем работ."
-  },
-  {
-    question: "Можно ли ехать с неисправной АКПП?",
-    answer:
-      "Если коробка уже пинается, уходит в аварию, буксует или машина фактически не тянет, продолжать движение рискованно. Иногда короткий перегон возможен, но именно он может превратить частичный ремонт в более дорогой сценарий. Безопаснее ориентироваться на симптомы: сильные толчки, запах гари, потеря передачи, мигание ошибок и пробуксовка обычно говорят о том, что лучше не экспериментировать. В таких ситуациях логичнее сразу рассматривать сервисы с эвакуатором или хотя бы заранее узнать условия доставки авто."
-  },
-  {
-    question: "Когда нужен эвакуатор?",
-    answer:
-      "Эвакуатор нужен не только тогда, когда машина совсем не едет. Если коробка работает нестабильно, автомобиль дергается, не держит передачу, не трогается в горку или после прогрева начинает вести себя хуже, самостоятельный доезд тоже может быть лишним риском. Особенно это актуально, если вы не знаете масштаб проблемы и не хотите увеличивать итоговый счет. На практике эвакуатор удобен еще и тем, что экономит время: не нужно отдельно искать перевозку и координировать несколько подрядчиков."
-  },
-  {
-    question: "Что лучше — ремонт или замена АКПП?",
-    answer:
-      "Универсального ответа нет: все упирается в состояние вашей коробки, стоимость деталей и качество доступного контрактного агрегата. Замена иногда кажется быстрее, но добавляет риск получить коробку с непрозрачной историей. Ремонт обычно логичнее, когда состояние узлов позволяет восстановление и сервис дает внятную дефектовку. Если же повреждения критические, а контрактный вариант понятен по происхождению и бюджету, замена может быть разумной. Именно поэтому первый шаг почти всегда один и тот же: нормальная диагностика и сравнение сценариев по итоговой стоимости."
+import type { PublicService, QuizScenario, ServiceType } from "@/types/service";
+
+import { akppPage } from "@/lib/page-content/akpp";
+import { cvtPage } from "@/lib/page-content/cvt";
+import { dsgPage } from "@/lib/page-content/dsg";
+import { mkppPage } from "@/lib/page-content/mkpp";
+
+export type FaqItem = {
+  question: string;
+  answer: string;
+};
+
+export type PriceRangeItem = {
+  title: string;
+  price: string;
+  text: string;
+};
+
+export type RecommendationItem = {
+  title: string;
+  text: string;
+};
+
+export type QuickPickColumnKey =
+  | "bestFor"
+  | "priceFrom"
+  | "evacuator"
+  | "rating"
+  | "diagnosticFrom"
+  | "warranty";
+
+export type ComparisonRowKey =
+  | "pointsCount"
+  | "evacuator"
+  | "weekend"
+  | "installments"
+  | "priceFrom"
+  | "warranty"
+  | "diagnosticFrom"
+  | "repairFrom"
+  | "replacementFrom"
+  | "specialization"
+  | "mechatronicFrom"
+  | "clutchFrom";
+
+export type ReviewPageContent = {
+  serviceType: ServiceType;
+  path: string;
+  metadata: {
+    title: string;
+    description: string;
+    ogTitle: string;
+  };
+  hero: {
+    eyebrow: string;
+    title: string;
+    description: string;
+    note: string;
+    primaryCtaLabel: string;
+    primaryCtaHref: string;
+    secondaryCtaLabel: string;
+    secondaryCtaHref: string;
+  };
+  map: {
+    title: string;
+    description: string;
+    panelTitle: string;
+    panelDescription: string;
+    fallbackText: string;
+    markerNote: string;
+    routeNote: string;
+    ariaLabel: string;
+  };
+  methodology: {
+    title: string;
+    description: string;
+    paragraphs: string[];
+  };
+  quickPick: {
+    title: string;
+    description: string;
+    summaryHref: string;
+    summaryLabel: string;
+    columns: Array<{ key: QuickPickColumnKey; label: string }>;
+  };
+  cards: {
+    title: string;
+    description: string;
+    pendingDescription: string;
+  };
+  recommendation: {
+    title: string;
+    description: string;
+    items: RecommendationItem[];
+  };
+  quiz: {
+    title: string;
+    description: string;
+    scenarioLabels?: Partial<Record<QuizScenario, string>>;
+  };
+  prices: {
+    title: string;
+    description: string;
+    items: PriceRangeItem[];
+    disclaimer: string;
+  };
+  comparison: {
+    title: string;
+    description: string;
+    rows: Array<{ label: string; key: ComparisonRowKey }>;
+  };
+  faq: {
+    title: string;
+    description: string;
+    items: FaqItem[];
+  };
+  footerUpdatedAt: string;
+};
+
+export function formatComparisonValue(service: PublicService, key: ComparisonRowKey) {
+  switch (key) {
+    case "pointsCount":
+      return String(service.addresses.length);
+    case "evacuator":
+      return service.evacuatorNote ? `Да, ${service.evacuatorNote}` : service.evacuator ? "Да" : "Нет";
+    case "weekend":
+      return service.weekendLabel ?? (service.weekend ? "Да" : "Нет");
+    case "installments":
+      return service.installmentsLabel ?? (service.installments ? "Да" : "Нет");
+    case "priceFrom":
+      return service.priceFrom;
+    case "warranty":
+      return service.warranty;
+    case "diagnosticFrom":
+      return service.diagnosticFrom ?? "по прайсу";
+    case "repairFrom":
+      return service.priceFrom;
+    case "replacementFrom":
+      return service.replacementFrom ?? "по прайсу";
+    case "specialization":
+      return service.specializations.join(", ");
+    case "mechatronicFrom":
+      return service.mechatronicFrom ?? "по прайсу";
+    case "clutchFrom":
+      return service.clutchFrom ?? "по прайсу";
+    default:
+      return "";
   }
-] as const;
+}
+
+export const reviewPages: Record<ServiceType, ReviewPageContent> = {
+  akpp: akppPage,
+  cvt: cvtPage,
+  mkpp: mkppPage,
+  dsg: dsgPage
+};

@@ -1,4 +1,4 @@
-import type { Coordinates, Service } from "@/types/service";
+import type { Coordinates, PublicService } from "@/types/service";
 
 const EARTH_RADIUS_KM = 6371;
 
@@ -21,10 +21,11 @@ export function haversineDistance(origin: Coordinates, target: Coordinates) {
 }
 
 export function getNearestService(
-  services: Service[],
+  services: PublicService[],
   userCoords: Coordinates
-): { service: Service; distance: number } | null {
+): { service: PublicService; distance: number } | null {
   const ranked = services
+    .filter((service) => service.coords.length > 0)
     .map((service) => {
       const distance = Math.min(
         ...service.coords.map((coords) => haversineDistance(userCoords, coords))
@@ -37,12 +38,14 @@ export function getNearestService(
   return ranked[0] ?? null;
 }
 
-export function getDistanceMap(services: Service[], userCoords: Coordinates) {
+export function getDistanceMap(services: PublicService[], userCoords: Coordinates) {
   return new Map(
-    services.map((service) => [
-      service.id,
-      Math.min(...service.coords.map((coords) => haversineDistance(userCoords, coords)))
-    ])
+    services
+      .filter((service) => service.coords.length > 0)
+      .map((service) => [
+        service.id,
+        Math.min(...service.coords.map((coords) => haversineDistance(userCoords, coords)))
+      ])
   );
 }
 

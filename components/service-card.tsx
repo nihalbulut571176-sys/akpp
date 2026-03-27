@@ -3,17 +3,11 @@ import { Clock3, MapPinned, Phone, ShieldCheck, Truck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RatingPill } from "@/components/rating-pill";
-import {
-  cn,
-  getDisplayPhone,
-  getRatingHref,
-  getRatingLabel,
-  getTelHref
-} from "@/lib/utils";
-import type { Service } from "@/types/service";
+import { cn, getDisplayPhone, getTelHref } from "@/lib/utils";
+import type { PublicService } from "@/types/service";
 
 type ServiceCardProps = {
-  service: Service;
+  service: PublicService;
   isHighlighted?: boolean;
   distanceLabel?: string | null;
 };
@@ -35,11 +29,7 @@ export function ServiceCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-2xl font-semibold text-slate-950">{service.name}</h3>
-            <RatingPill
-              rating={service.rating}
-              href={getRatingHref(service)}
-              label={getRatingLabel(service)}
-            />
+            <RatingPill rating={service.rating} />
             <Badge className="bg-amber-50 text-amber-900 ring-amber-200">
               {service.shortTag}
             </Badge>
@@ -95,9 +85,15 @@ export function ServiceCard({
           <Truck className="h-4 w-4 text-sky-700" />
           <p className="mt-2 text-sm font-semibold text-slate-900">Удобство</p>
           <ul className="mt-2 space-y-1 text-sm leading-6 text-slate-600">
-            <li>{service.evacuator ? "Есть эвакуатор" : "Эвакуатор не заявлен"}</li>
-            <li>{service.weekend ? "Принимают в выходные" : "Выходные по записи или без приема"}</li>
-            <li>{service.installments ? "Есть рассрочка" : "Рассрочка не заявлена"}</li>
+            <li>
+              {service.evacuator
+                ? service.evacuatorNote
+                  ? `Есть эвакуатор: ${service.evacuatorNote}`
+                  : "Есть эвакуатор"
+                : "Эвакуатор не заявлен"}
+            </li>
+            <li>{service.weekendLabel ?? (service.weekend ? "Принимают в выходные" : "Выходные без приема")}</li>
+            <li>{service.installmentsLabel ?? (service.installments ? "Есть рассрочка" : "Рассрочка не заявлена")}</li>
           </ul>
         </div>
       </div>
@@ -130,9 +126,7 @@ export function ServiceCard({
             ))}
           </div>
           {service.notes?.length ? (
-            <p className="mt-4 text-xs leading-5 text-slate-500">
-              {service.notes.join(" ")}
-            </p>
+            <p className="mt-4 text-xs leading-5 text-slate-500">{service.notes.join(" ")}</p>
           ) : null}
         </div>
       </div>

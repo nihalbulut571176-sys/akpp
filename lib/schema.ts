@@ -1,15 +1,15 @@
-import type { Service } from "@/types/service";
+import type { ReviewPageContent } from "@/lib/content";
+import { siteUrl } from "@/lib/site";
+import type { PublicService } from "@/types/service";
 
-const siteUrl = "https://example.com";
-
-export function buildItemListSchema(services: Service[]) {
+export function buildItemListSchema(services: PublicService[], content: ReviewPageContent) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
     itemListElement: services.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      url: `${siteUrl}/remont-akpp-minsk#${service.id}`,
+      url: `${siteUrl}${content.path}#${service.id}`,
       name: service.name
     }))
   };
@@ -30,7 +30,7 @@ export function buildFaqSchema(faqs: Array<{ question: string; answer: string }>
   };
 }
 
-export function buildBreadcrumbSchema() {
+export function buildBreadcrumbSchema(content: ReviewPageContent) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -44,14 +44,14 @@ export function buildBreadcrumbSchema() {
       {
         "@type": "ListItem",
         position: 2,
-        name: "Ремонт АКПП в Минске",
-        item: `${siteUrl}/remont-akpp-minsk`
+        name: content.hero.title,
+        item: `${siteUrl}${content.path}`
       }
     ]
   };
 }
 
-export function buildLocalBusinessSchemas(services: Service[]) {
+export function buildLocalBusinessSchemas(services: PublicService[]) {
   return services.map((service) => ({
     "@context": "https://schema.org",
     "@type": "AutoRepair",

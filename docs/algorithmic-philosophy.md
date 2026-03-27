@@ -1,0 +1,11 @@
+# Torque Field
+
+Torque Field is a generative visual language about controlled force. It avoids the obvious iconography of repair and instead renders invisible transmission logic as a system of pressure, cadence, and precision. The image should feel engineered rather than illustrated: every curve appears tensioned, every interval measured, every highlight placed with deliberation. The final result must read as the work of a meticulously crafted algorithm refined through deep computational expertise rather than a decorative background dropped in at the end.
+
+This movement treats rotation as authority. Power is shown not by noise, but by the disciplined relationship between orbit, tooth, and trajectory. Rings never sit passively; they imply torque transfer. Lines do not merely decorate; they behave like vectors, carrying intent across the surface. The composition is therefore not about motion blur or obvious mechanics, but about the latent intelligence inside a drivetrain system, translated into a master-level generative structure.
+
+Seeded variation is essential. Each page should inherit the same philosophical grammar while producing its own calibrated field. Small changes in seed produce different alignments of arcs, markers, and pulses, but never visual chaos. This must feel like the product of painstaking optimization: restrained density, measured asymmetry, and the kind of balance that suggests countless iterations by someone operating at the top of computational aesthetics.
+
+The beauty of Torque Field comes from layered hierarchy. Large circular systems establish trust and order. Secondary strokes introduce subtle deviation and pressure. Micro-markers imply precision tooling, diagnostics, and calibration. Nothing should appear random to the eye, even though randomness powers the arrangement beneath the surface. The algorithm must repeatedly convey that complexity is being held in control by an expert hand.
+
+Above all, the piece must feel premium and authoritative. It should support a commercial editorial site without behaving like marketing glitter. The algorithm should look meticulously crafted, deeply tuned, and expensive in taste: light enough for production, but rich enough that a designer or engineer would recognize the care behind it immediately.

@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LocateFixed, MapPinned, Route } from "lucide-react";
 
+import type { ReviewPageContent } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/section";
 import { formatDistance, getNearestService } from "@/lib/maps";
-import type { Coordinates, Service } from "@/types/service";
+import type { Coordinates, PublicService } from "@/types/service";
 
 type YMapInstance = {
-  geoObjects: { add: (placemark: unknown) => void; removeAll?: () => void };
+  geoObjects: { add: (placemark: unknown) => void };
   destroy?: () => void;
   setCenter: (center: number[], zoom?: number) => void;
 };
@@ -51,17 +52,19 @@ declare global {
 }
 
 type ServiceMapProps = {
-  services: Service[];
+  services: PublicService[];
   userCoords: Coordinates | null;
   onRequestLocation: () => void;
   nearestServiceId?: string | null;
+  content: ReviewPageContent["map"];
 };
 
 export function ServiceMap({
   services,
   userCoords,
   onRequestLocation,
-  nearestServiceId
+  nearestServiceId,
+  content
 }: ServiceMapProps) {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -69,13 +72,18 @@ export function ServiceMap({
   const [mapStatus, setMapStatus] = useState<"idle" | "loading" | "ready" | "fallback">("idle");
   const [routeSummary, setRouteSummary] = useState<string | null>(null);
 
+  const servicesWithCoords = useMemo(
+    () => services.filter((service) => service.coords.length > 0),
+    [services]
+  );
+
   const nearest = useMemo(() => {
     if (!userCoords) {
       return null;
     }
 
-    return getNearestService(services, userCoords);
-  }, [services, userCoords]);
+    return getNearestService(servicesWithCoords, userCoords);
+  }, [servicesWithCoords, userCoords]);
 
   const summary = useMemo(() => {
     if (!nearest) {
@@ -130,7 +138,7 @@ export function ServiceMap({
           controls: ["zoomControl"]
         });
 
-        services.forEach((service) => {
+        servicesWithCoords.forEach((service) => {
           service.coords.forEach((coord) => {
             const isNearest = nearestServiceId === service.id;
             const placemark = new window.ymaps!.Placemark(
@@ -166,7 +174,7 @@ export function ServiceMap({
           map.geoObjects.add(userPlacemark);
           map.setCenter([userCoords.lat, userCoords.lng], 11);
 
-          if (nearest && window.ymaps.multiRouter?.MultiRoute) {
+          if (nearest && window.ymaps.multiRouter?.MultiRoute && nearest.service.coords[0]) {
             const route = new window.ymaps.multiRouter.MultiRoute(
               {
                 referencePoints: [
@@ -226,21 +234,21 @@ export function ServiceMap({
       isMounted = false;
       mapInstance?.destroy?.();
     };
-  }, [isVisible, nearest, nearestServiceId, services, userCoords]);
+  }, [content, isVisible, nearest, nearestServiceId, servicesWithCoords, userCoords]);
 
   return (
     <Section
       id="service-map"
       eyebrow="Карта"
-      title="Сначала посмотрите ближайшие варианты на карте"
-      description="Сразу после первого экрана можно понять, какие сервисы ближе, где вы находитесь и какой вариант имеет смысл открыть первым."
+      title={content.title}
+      description={content.description}
     >
       <div ref={containerRef} className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
         <div className="surface overflow-hidden p-2">
           <div
             ref={mapRef}
             className="h-[380px] rounded-[22px] bg-slate-100 sm:h-[500px]"
-            aria-label="Карта сервисов по ремонту АКПП в Минске"
+            aria-label={content.ariaLabel}
           >
             {mapStatus !== "ready" ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
@@ -256,27 +264,21 @@ export function ServiceMap({
         </div>
 
         <div className="surface p-5 sm:p-6">
-          <h3 className="text-lg font-semibold text-slate-900">Геолокация и ближайший маршрут</h3>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
-            После разрешения геолокации отметим вашу точку на карте, подсветим ближайший
-            сервис и попробуем построить маршрут до него. Если маршрутный модуль не
-            отдаст время, останется сортировка по примерному расстоянию.
-          </p>
+          <h3 className="text-lg font-semibold text-slate-900">{content.panelTitle}</h3>
+          <p className="mt-3 text-sm leading-6 text-slate-600">{content.panelDescription}</p>
           <Button className="mt-5 w-full sm:w-auto" onClick={onRequestLocation}>
             <LocateFixed className="h-4 w-4" />
             Показать ближайший сервис
           </Button>
           <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
-            {summary ?? "Геолокация не получена. Можно выбрать сервис вручную по карте, району или цене."}
+            {summary ?? content.fallbackText}
           </div>
           <div className="mt-4 rounded-2xl border border-sky-100 bg-sky-50/70 p-4 text-sm leading-6 text-slate-600">
-            На карте сразу подписаны названия сервисов у точек, чтобы не приходилось
-            угадывать маркеры по всплывающим окнам.
+            {content.markerNote}
           </div>
           <div className="mt-4 flex items-start gap-2 text-sm leading-6 text-slate-500">
             <Route className="mt-0.5 h-4 w-4 text-sky-700" />
-            Маршрут строится как удобное приближение. Для финальной навигации человек все
-            равно перейдет в привычные карты или созвонится с сервисом.
+            {content.routeNote}
           </div>
         </div>
       </div>

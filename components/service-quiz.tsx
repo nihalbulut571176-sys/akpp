@@ -2,24 +2,26 @@
 
 import { Sparkles } from "lucide-react";
 
+import type { ReviewPageContent } from "@/lib/content";
 import { Button } from "@/components/ui/button";
 import { Section } from "@/components/section";
-import type { QuizScenario, Service } from "@/types/service";
+import type { PublicService, QuizScenario } from "@/types/service";
 import { cn } from "@/lib/utils";
 
 type ServiceQuizProps = {
-  services: Service[];
+  services: PublicService[];
   selectedScenario: QuizScenario | null;
   onSelect: (scenario: QuizScenario) => void;
   onReset: () => void;
   onNavigateToService?: (serviceId: string) => void;
+  content: ReviewPageContent["quiz"];
 };
 
-const scenarioLabels: Record<QuizScenario, string> = {
+const defaultScenarioLabels: Record<QuizScenario, string> = {
   stuck: "Машина не едет",
   budget: "Нужен бюджетный вариант",
   evacuator: "Нужен сервис с эвакуатором",
-  specialized: "Нужен ремонт DSG/вариатора",
+  specialized: "Нужна узкая специализация",
   nearest: "Хочу выбрать ближайший сервис"
 };
 
@@ -28,8 +30,14 @@ export function ServiceQuiz({
   selectedScenario,
   onSelect,
   onReset,
-  onNavigateToService
+  onNavigateToService,
+  content
 }: ServiceQuizProps) {
+  const scenarioLabels = {
+    ...defaultScenarioLabels,
+    ...content.scenarioLabels
+  };
+
   const matchedServices = selectedScenario
     ? services.filter((service) => service.quizMatches.includes(selectedScenario)).slice(0, 3)
     : [];
@@ -38,8 +46,8 @@ export function ServiceQuiz({
     <Section
       id="quiz"
       eyebrow="Быстрый подбор"
-      title="Подберите сервис под свою ситуацию"
-      description="Без длинных форм и регистрации: выберите ваш сценарий, а страница подсветит наиболее релевантные карточки ниже."
+      title={content.title}
+      description={content.description}
     >
       <div className="surface p-5 sm:p-6">
         <div className="flex flex-wrap gap-3">
@@ -88,8 +96,7 @@ export function ServiceQuiz({
                   ))}
                 </div>
                 <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Карточки ниже будут подсвечены, а если вы выбрали сценарий с
-                  геолокацией, можно дополнительно отсортировать сервисы по расстоянию.
+                  Карточки ниже будут подсвечены. Если нужен быстрый переход, можно нажать на любое название в этой подсказке.
                 </p>
               </div>
             </div>

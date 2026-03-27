@@ -1,33 +1,29 @@
 import type { Metadata } from "next";
 
-const siteUrl = "https://example.com";
+import { siteUrl } from "@/lib/site";
+import type { ReviewPageContent } from "@/lib/content";
 
-export const pageMetadata = {
-  title: "Ремонт АКПП в Минске — 8 сервисов, цены, карта и сравнение",
-  description:
-    "Честный обзор сервисов по ремонту АКПП в Минске. Сравнили цены, гарантии, условия и отметили плюсы и минусы. Выберите ближайший сервис на карте.",
-  canonical: `${siteUrl}/remont-akpp-minsk`
-};
+export function buildPageMetadata(content: ReviewPageContent): Metadata {
+  const canonical = `${siteUrl}${content.path}`;
 
-export function buildPageMetadata(): Metadata {
   return {
-    title: pageMetadata.title,
-    description: pageMetadata.description,
+    title: content.metadata.title,
+    description: content.metadata.description,
     alternates: {
-      canonical: pageMetadata.canonical
+      canonical
     },
     openGraph: {
-      title: pageMetadata.title,
-      description: pageMetadata.description,
-      url: pageMetadata.canonical,
+      title: content.metadata.ogTitle,
+      description: content.metadata.description,
+      url: canonical,
       type: "article",
       locale: "ru_BY",
-      siteName: "АКПП Минск"
+      siteName: "Трансмиссии Минск"
     },
     twitter: {
       card: "summary_large_image",
-      title: pageMetadata.title,
-      description: pageMetadata.description
+      title: content.metadata.ogTitle,
+      description: content.metadata.description
     }
   };
 }

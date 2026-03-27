@@ -3,22 +3,26 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 
+import type { ReviewPageContent } from "@/lib/content";
 import { Section } from "@/components/section";
-import { faqs } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-export function FAQ() {
+type FAQProps = {
+  content: ReviewPageContent["faq"];
+};
+
+export function FAQ({ content }: FAQProps) {
   const [openItem, setOpenItem] = useState<number>(0);
 
   return (
     <Section
       id="faq"
       eyebrow="FAQ"
-      title="Что чаще всего спрашивают перед ремонтом АКПП"
-      description="Короткие ответы без рекламной риторики и без попытки превратить FAQ в SEO-полотно."
+      title={content.title}
+      description={content.description}
     >
       <div className="space-y-3">
-        {faqs.map((faq, index) => {
+        {content.items.map((faq, index) => {
           const isOpen = openItem === index;
 
           return (

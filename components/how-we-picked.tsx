@@ -1,26 +1,28 @@
+import type { ReviewPageContent } from "@/lib/content";
 import { Section } from "@/components/section";
 
-export function HowWePicked() {
+type HowWePickedProps = {
+  content: ReviewPageContent["methodology"];
+};
+
+export function HowWePicked({ content }: HowWePickedProps) {
   return (
     <Section
       id="methodology"
       eyebrow="Методология"
-      title="Как мы выбирали сервисы"
-      description="Мы собрали и структурировали открытые данные по сервисам, сравнили заявленные условия, цены, специализацию, удобство по графику и наличие эвакуатора. Если часть условий не подтверждена, это явно помечено как TODO_VERIFY, а не подается как факт."
+      title={content.title}
+      description={content.description}
     >
       <div className="surface p-5 sm:p-6">
-        <p id="rating-explainer" className="text-sm leading-7 text-slate-600">
-          В основе сравнения: стартовый бюджет, профиль по АКПП/DSG/вариатору,
-          доступность по районам, работа в выходные и прозрачность условий. Сильные и
-          слабые стороны каждого варианта оставили в самих карточках, чтобы не
-          раздувать этот блок.
-        </p>
-        <p className="mt-3 text-sm leading-7 text-slate-600">
-          Текущий рейтинг на странице — редакционный ориентир по совокупности факторов,
-          а не заявка на официальный балл из карт. Когда будут подтвержденные ссылки на
-          Яндекс Карты или Google Maps, их можно будет подставить отдельно для каждого
-          сервиса прямо из JSON.
-        </p>
+        {content.paragraphs.map((paragraph, index) => (
+          <p
+            key={paragraph}
+            id={index === 0 ? "rating-explainer" : undefined}
+            className={index === 0 ? "text-sm leading-7 text-slate-600" : "mt-3 text-sm leading-7 text-slate-600"}
+          >
+            {paragraph}
+          </p>
+        ))}
       </div>
     </Section>
   );
